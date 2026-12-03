@@ -17,23 +17,18 @@ void UI::run()
 {
     handle_output("Collection tracker running, please enter commands.");
 
-    while (!exit_flag)
+    while (!exit_)
     {
-        std::string user_input{get_input()};
-        handle_input(user_input);
+        // Prompt user
+        handle_output("> ");
+
+        // Get input
+        std::string input_line;
+        std::getline(std::cin, input_line);
+
+        // Handle input
+        handle_input(input_line);
     }
-}
-
-// Waits for user input from console and returns it
-std::string UI::get_input() const
-{
-    // Prompt user
-    handle_output("> ");
-
-    std::string user_input;
-    if (!std::getline(std::cin, user_input))
-        throw "Input stream entered bad state";
-    return user_input;
 }
 
 // Outputs a string to console
@@ -42,211 +37,90 @@ void UI::handle_output(const std::string &user_output) const
     std::cout << user_output << '\n';
 }
 
-std::istream &token_stream(std::string &token)
+// Turn string into tokens
+std::expected<std::vector<std::string>, std::string> UI::tokenise(const std::string &input) const
 {
-    std::istream &is{std::cin};
-    std::istream *istream_ptr{&std::cin};
-
-    return std::cin;
-}
-
-std::expected<std::optional<std::string>, std::string> get_token()
-{
-    char c;
-    std::string token;
+    std::vector<std::string> tokens;
     bool in_quote{false};
-
-    // Skip leading whitespace
-    while (std::cin.get(c) && std::isspace(static_cast<unsigned char>(c)))
-        ;
-    std::cin.putback(c);
-
-    // Token stops at next whitespace that's not inside a quote
-    while (std::cin.get(c) && (!std::isspace(c) || in_quote))
+    
+    // Iterate through characters in input string
+    for (auto it{input.begin()}; it < input.end(); ++it)
     {
-        if (c == '"')
-            in_quote = !in_quote;
-        else
-            token.push_back(c);
+        std::string token;
+
+        // Skip leading whitespace
+        if(std::isspace(static_cast<unsigned char>(*it)))
+            continue;
+
+        // Iterate through characters in token
+        for (; !std::isspace(static_cast<unsigned char>(*it) || in_quote); ++it)
+        {
+            // Open or close quote
+            if (*it == '"')
+                in_quote = !in_quote;
+            else
+                token.push_back(*it);
+        }
+
+        tokens.push_back(token);
     }
 
     if (in_quote)
-        return std::unexpected("Unterminated quote."); // fail
+        return std::unexpected{"Unterminated quote."};
 
-    return token; // success
+    return tokens;
 }
 
+// Parses input and returns the next token
+// Note 3 possible return types:
+//  std::expected<std::string> : valid token, including empty string token (useful for clearing values)
+//  std::expected<std::nullopt_t> : no token (no more tokens in stream)
+//  std::unexpected<std::string> : error with message
+
 // Parses input
-void UI::handle_input(const std::string &user_input)
+void UI::handle_input(const std::string &input)
 {
-    // Track our position in the string
-    auto it{user_input.begin()};
+    // Convert input to tokens
+    auto result{tokenise(input)};
+    if (!result){
+        handle_output(result.error());
+        return;
+    }
+    std::vector<std::string> tokens{result.value()};
 
-    // Skip leading whitespace
-    while (it < user_input.end() && std::isspace(*it))
-        ++it;
+    // No command
+    if (tokens.empty())
+        return;
 
-    // Get command
-    std::string command_str;
-    while (it < user_input.end() && !std::isspace(*it))
-    {
-        command_str.push_back(*it);
-        ++it;
+    // First token is command, validate
+    auto it{command_map.find(tokens.front())};
+    if (it == command_map.end()){
+        handle_output("Unrecognised command.");
+        return;
     }
 
-    // Get arguments
-    while (it < user_input.end())
-    {
-        // Skip leading whitespace
-        while (it < user_input.end() && std::isspace(*it))
-            ++it;
+    auto command_function{it->second};
+    std::vector<std::string> arguments{tokens.begin() + 1, tokens.end()};
 
-        if (it < user_input.end() && *it == '"')
-
-            while (it < user_input.end() && std::isspace(*it))
-    }
-
-    std::istringstream iss{user_input};
-
-    // Get command
-    std::string command_str;
-    iss >> command_str;
-    auto command_it{commands.find(command_str)};
-    if (command_it == commands.end())
-        handle_output("Command not recognised.");
-    Command command{command_it->second};
-
-    iss.str
-
-        std::vector<std::string>
-            tokens;
-    std::string token;
-    while (iss >> token)
-    {
-        if (token.starts_with("--"))
-        {
-            tokens.push_back(token);
-        }
-        else if (token.starts_with('"'))
-        {
-            std::string temp_token;
-            while (iss >> temp_token && temp_token.ends_with('"'))
-                temp_token.iss.getline(iss, , '"');
-        }
-    }
-
-    std::string temp;
-    while (iss >> temp)
-    {
-        if (temp.front() == '-')
-        {
-        }
-        else
-            (temp.front() == '"')
-    }
-
-    // Get arguments
-    std::vector<std::string> args;
-
-    while (iss)
-    {
-        iss >> std::ws;
-
-        std::string arg;
-
-        // Value arguments
-        if (iss.peek() == '"')
-        {
-            iss.get();
-            iss.getline(iss, arg, '"');
-        }
-        else
-            iss >> arg;
-
-        switch (c)
-        {
-            case '-'
-            if (c == '-')
-            return 
-        }
-        if (std::isspace(c))
-            continue;
-        iss >> std::ws;
-        if (iss.peek()
-    }
-
-    std::string arg;
-    iss >> arg;
-
-    while (iss >> std::ws && iss.get())
-
-        std::function<void(const std::vector<CommandArg> &)>
-            command_function;
-
-    // Choose command function
-    if (command == "exit")
-        command_function = exit;
-    else if (command == "add")
-        command_function = add;
-    else if (command == "remove")
-        command_function = remove;
-    else if (command == "list")
-        command_function = list;
-    else if (command == "search")
-        command_function = search;
-    else if (command == "modify")
-        command_function = modify;
-    else // unrecognised
-        handle_output("Command not recognised.");
-
-    // Get command arguments
-    std::vector<CommandArg> command_args;
-    while (iss)
-    {
-        iss >> std::ws;
-
-        iss.get()
-
-        CommandArg command_arg;
-
-        switch (iss.get())
-        {
-            // Get argument type
-            case '-':
-            {
-                iss >> command_arg.type;
-                break;
-            }
-            // Get argument value
-            case '"':
-            {
-                std::getline(iss, command_arg.value, '"');
-                break;
-            }
-            default:
-            {
-                handle_output("Invalid argument format.");
-                return;
-            }
-            }
-
-            command_args.push_back(command_arg);
-    }
-
-    // Call command function, passing the arguments
-    command_function(command_args);
+    // Invoke command function
+    (this->*command_function)(arguments);
 }
 
 // Exit, close the program
-void UI::exit(const std::string &args)
+void UI::exit(const std::vector<std::string> &args)
 {
-    exit_flag = true;
+    exit_ = true;
     handle_output("exiting");
 }
 
 // Add game to collection
-void UI::add(const std::string &args)
+void UI::add(const std::vector<std::string> &args)
 {
+    for (const auto &token : arg_tokens)
+    {
+        if (token.front() == '-')
+    }
+
     auto result{collection.add_game(title)};
 
     if (result)
@@ -263,7 +137,7 @@ void UI::add(const std::string &args)
 }
 
 // Remove game from collection
-void UI::remove(const std::string &args)
+void UI::remove(const std::vector<std::string> &args)
 {
     const auto &title{args};
 
@@ -283,7 +157,7 @@ void UI::remove(const std::string &args)
 }
 
 // List all games in collection
-void UI::list(const std::string &args)
+void UI::list(const std::vector<std::string> &args)
 {
     if (!args.empty())
         handle_output("Invalid arguments for 'list'.");
@@ -311,7 +185,7 @@ void UI::list(const std::string &args)
 }
 
 // Search for a game in the collection by title
-void UI::search(const std::string &args)
+void UI::search(const std::vector<std::string> &args)
 {
     const auto &title{args};
 
@@ -338,7 +212,7 @@ void UI::search(const std::string &args)
 }
 
 // Modify a title in the collection
-void UI::modify(const std::string &args)
+void UI::modify(const std::vector<std::string> &args)
 {
     const auto &title{args};
 
