@@ -28,6 +28,7 @@ add_executable(game-collection-tracker
     src/Collection.cpp
     src/UI.cpp
     src/FileManager.cpp
+    src/Date.cpp
 )
 
 # Link the nlohmann json library to 'game-collection-tracker'
@@ -51,6 +52,7 @@ add_executable(test-game-collection-tracker
     src/Collection.cpp
     src/UI.cpp
     src/FileManager.cpp
+    src/Date.cpp
 )
 
 # Add src/ as a directory in which 'test-game-collection-tracker's #includes can find .h files
