@@ -75,13 +75,13 @@ TEST_F(ModifyGame, ModifyValidGame)
     auto add_result{collection.add_game("World of Warcraft")};
     ASSERT_TRUE(add_result) << "Game needed for test setup not added, returned error: " << add_result.error();
 
-    auto modify_result(collection.modify_game("World of Warcraft", "WoW"));
+    auto modify_result(collection.modify_game("World of Warcraft", "WoW", {}, {}, {}));
     ASSERT_TRUE(modify_result) << "Game not modified, returned error: " << modify_result.error();
     ASSERT_TRUE(collection.get_games().front().title == "WoW") << "Modified title does not match what was passed.";
 }
 TEST_F(ModifyGame, ModifyNonExistantGame)
 {
-    ASSERT_FALSE(collection.modify_game("World of Warcraft", "WoW")) << "Non-existant game not rejected.";
+    ASSERT_FALSE(collection.modify_game("World of Warcraft", {"WoW"}, {}, {}, {})) << "Non-existant game not rejected.";
 }
 TEST_F(Search, SearchByTitle)
 {
@@ -92,7 +92,7 @@ TEST_F(Search, SearchByTitle)
     auto add_result3{collection.add_game("Runescape")};
     ASSERT_TRUE(add_result3) << "Game3 needed for test setup not added, returned error: " << add_result3.error();
 
-    auto search_results{collection.search("World of Warcraft")};
+    auto search_results{collection.search("World of Warcraft", {}, {}, {})};
 
     ASSERT_TRUE(search_results.size() == 2) << "Incorrect number of results.";
 
