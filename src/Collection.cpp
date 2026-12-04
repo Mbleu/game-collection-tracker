@@ -110,13 +110,13 @@ std::vector<const Game*> Collection::search(const std::optional<std::string> &ti
     // Find matches and store pointers in vector
     for (const auto &game : games)
     {
-        if (title && game.title.contains(*title) == std::string::npos)
+        if (title && !game.title.contains(*title))
             continue;
         if (year && (!game.date_published || std::to_string(game.date_published->get_year()) != *year))
             continue;
-        if (publisher && game.title.contains(*publisher) == std::string::npos)
+        if (publisher && !game.title.contains(*publisher))
             continue;
-        if (genre && game.title.contains(*genre) == std::string::npos)
+        if (genre && !game.title.contains(*genre))
             continue;
 
         matching_games.push_back(&game);
