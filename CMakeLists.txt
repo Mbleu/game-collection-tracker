@@ -27,7 +27,6 @@ add_executable(game-collection-tracker
     src/main.cpp
     src/Collection.cpp
     src/UI.cpp
-    src/Game.cpp
     src/FileManager.cpp
 )
 
@@ -51,7 +50,6 @@ add_executable(test-game-collection-tracker
     tests/test_Collection.cpp
     src/Collection.cpp
     src/UI.cpp
-    src/Game.cpp
     src/FileManager.cpp
 )
 

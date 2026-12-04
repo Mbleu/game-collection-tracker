@@ -38,4 +38,7 @@ class Date
 
     public:
         static std::expected<Date, std::string> create(int day, int month, int year);
+        int get_day() const { return day; }
+        int get_month() const { return month; }
+        int get_year() const { return year; }
 };

@@ -1,6 +1,7 @@
 #include "UI.h"
 #include <iostream>
 #include <sstream>
+#include <regex>
 
 // UI constructor. Stores reference to a collection.
 UI::UI(Collection &collection)
@@ -109,6 +110,11 @@ void UI::handle_input(const std::string &input)
 // Exit, close the program
 void UI::exit(const std::vector<std::string> &args)
 {
+    if (!args.empty()){
+        handle_output("Exit takes no arguments.");
+        return;
+    }
+
     exit_ = true;
     handle_output("exiting");
 }
@@ -116,16 +122,28 @@ void UI::exit(const std::vector<std::string> &args)
 // Add game to collection
 void UI::add(const std::vector<std::string> &args)
 {
-    for (const auto &token : arg_tokens)
-    {
-        if (token.front() == '-')
+    if (args.empty()){
+        handle_output("Title must be specified.");
+        return;
     }
 
-    auto result{collection.add_game(title)};
+    if (args.size() > 1)
+    {
+        handle_output("Too many arguments.");
+        return;
+    }
+
+    if (args.front().front() == '-')
+    {
+        handle_output("Title cannot start with -.");
+        return;
+    }
+
+    auto result{collection.add_game(args.front())};
 
     if (result)
     {
-        handle_output(title + " added");
+        handle_output("Title added.");
 
         auto save_result{file_manager.save()};
 
@@ -139,13 +157,28 @@ void UI::add(const std::vector<std::string> &args)
 // Remove game from collection
 void UI::remove(const std::vector<std::string> &args)
 {
-    const auto &title{args};
+    if (args.empty()){
+        handle_output("Title must be specified.");
+        return;
+    }
 
-    auto result{collection.remove_game(title)};
+    if (args.size() > 1)
+    {
+        handle_output("Too many arguments.");
+        return;
+    }
+
+    if (args.front().front() == '-')
+    {
+        handle_output("Title cannot start with -.");
+        return;
+    }
+
+    auto result{collection.remove_game(args.front())};
 
     if (result)
     {
-        handle_output(title + " removed");
+        handle_output("Title removed.");
 
         auto save_result{file_manager.save()};
 
@@ -159,13 +192,15 @@ void UI::remove(const std::vector<std::string> &args)
 // List all games in collection
 void UI::list(const std::vector<std::string> &args)
 {
-    if (!args.empty())
-        handle_output("Invalid arguments for 'list'.");
+    if (!args.empty()){
+        handle_output("List takes no arguments.");
+        return;
+    }
 
     const auto &games{collection.get_games()};
 
     if (games.empty())
-        handle_output("no games to list");
+        handle_output("Game collection empty.");
     else
     {
         std::string user_output;
@@ -184,12 +219,58 @@ void UI::list(const std::vector<std::string> &args)
     }
 }
 
-// Search for a game in the collection by title
+// Search for a game in the collection
 void UI::search(const std::vector<std::string> &args)
 {
-    const auto &title{args};
+    // These must be optional because an empty string is different to no string
+    std::optional<std::string> title;
+    std::optional<std::string> year;
+    std::optional<std::string> publisher;
+    std::optional<std::string> genre;
 
-    const auto &result{collection.search(title)};
+    std::optional<std::string> *option_value{nullptr};
+    for (auto it{args.begin()}; it < args.end(); ++it)
+    {
+        // Handle -options
+        if (it->starts_with("-"))
+        {
+            if (option_value){
+                handle_output("Missing value after option.");
+                return;
+            }
+
+            if (*option_value){
+                handle_output("Each option can only be used once per command.");
+                return;
+            }
+
+            std::string option{it->begin() + 1, it->end()};
+
+            if (option == "title" || option == "t")
+                option_value = &title;
+            if (option == "year" || option == "y")
+                option_value = &year;
+            if (option == "publisher" || option == "p")
+                option_value = &publisher;
+            if (option == "genre" || option == "g")
+                option_value = &genre;
+            else{
+                handle_output("Unrecognised option.\n Search options are -title, -year, -publisher, -genre, -t, -y, -p, -g.");
+                return;
+            }
+        }
+
+        // Handle values
+        if (!option_value){
+            handle_output("Missing option for value.");
+            return;
+        }
+
+        **option_value = *it;
+        option_value = nullptr;
+    }
+
+    const auto &result{collection.search(title, year, publisher, genre)};
 
     if (result.empty())
         handle_output("no games match search");
@@ -214,23 +295,69 @@ void UI::search(const std::vector<std::string> &args)
 // Modify a title in the collection
 void UI::modify(const std::vector<std::string> &args)
 {
-    const auto &title{args};
-
-    std::
-        std::string title_to{get_input()};
-
-    auto result{collection.modify_game(title_from, title_to)};
-
-    if (result)
-    {
-        handle_output("new title set");
-
-        // Save change to file
-        auto save_result{file_manager.save()};
-
-        if (!save_result)
-            handle_output("Could not save: " + save_result.error());
+    if (args.empty()){
+        handle_output("Title to modify not specified.");
+        return;
     }
-    else
-        handle_output(result.error());
+
+    std::string title{args.front()};
+
+    // These must be optional because an empty string is different to no string
+    std::optional<std::string> new_title;
+    std::optional<Date> new_date;
+    std::optional<std::string> new_publisher;
+    std::optional<std::string> new_genre;
+
+    for (auto it{args.begin() + 1}; (it + 1) < args.end(); it += 2)
+    {
+        const std::string &option{*it};
+        const std::string &value{*(it + 1)};
+
+        if (option == "-title" || option == "-t")
+            new_title = value;
+        else if (option == "-date" || option == "-d")
+        {
+            static const std::regex date_pattern(R"((\d{2})/(\d{2})/(\d{4}))");
+            std::smatch match;
+
+            if (!std::regex_match(value, match, date_pattern)){
+                handle_output("Unrecognised date. Format is dd/mm/yyyy");
+                return;
+            }
+            
+            int day{std::stoi(match[1])}, month{std::stoi(match[2])}, year{std::stoi(match[3])};
+            auto result{Date::create(day, month, year)};
+            if (!result){
+                handle_output(result.error());
+                return;
+            }
+
+            new_date = result.value();
+        }
+        else if (option == "-publisher" || option == "-p")
+            new_publisher = value;
+        else if (option == "-genre" || option == "-g")
+            new_genre = value;
+        else{
+            handle_output("Unrecognised option.\n Modify options are -title, -date, -publisher, -genre, -t, -d, -p, -g.");
+            return;
+        }
+    }
+
+    if (!new_title && !new_date && !new_publisher && !new_genre){
+        handle_output("No options specified. \n Modify options are -title, -date, -publisher, -genre, -t, -d, -p, -g.");
+        return;
+    }
+
+    auto modify_result{collection.modify_game(title, new_title, new_date, new_publisher, new_genre)};
+    if (!modify_result){
+        handle_output(modify_result.error());
+        return;
+    }
+
+    auto save_result{file_manager.save()};
+    if (!save_result){
+        handle_output("Could not save: " + save_result.error());
+        return;
+    }
 }
