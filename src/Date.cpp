@@ -39,3 +39,15 @@ std::expected<Date, std::string> Date::create(int day, int month, int year)
 
 Date::Date(int day, int month, int year)
     : day{day}, month{month}, year{year} {}
+
+std::string Date::as_string() const 
+{
+    std::string date_str;
+    date_str.append(std::to_string(day));
+    date_str.push_back('/');
+    date_str.append(std::to_string(month));
+    date_str.push_back('/');
+    date_str.append(std::to_string(year));
+
+    return date_str;
+}

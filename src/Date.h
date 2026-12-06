@@ -42,5 +42,5 @@ class Date
         int get_day() const { return day; }
         int get_month() const { return month; }
         int get_year() const { return year; }
-        std::string as_string() const { return {day + '/' + month + '/' + year}; }
+        std::string as_string() const;
 };
