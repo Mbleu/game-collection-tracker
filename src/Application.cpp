@@ -153,7 +153,7 @@ std::expected<void, std::string> Application::view(const Command &command)
     const auto &games{collection.get_games()};
     if (games.empty()){
         ui.handle_output("Collection is empty.");
-        return;
+        return {};
     }
 
     std::string output;
@@ -205,7 +205,7 @@ std::expected<void, std::string> Application::search(const Command &command)
     const auto &games{collection.search(title, year, publisher, genre)};
     if (games.empty()){
         ui.handle_output("No matches found.");
-        return;
+        return {};
     }
 
     std::string output;
