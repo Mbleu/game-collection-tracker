@@ -6,7 +6,7 @@
 
 using Token = std::string;
 
-// Handles user interaction to promote modularity
+// Handles user interaction for modularity
 class UI
 {
     private:
@@ -15,8 +15,8 @@ class UI
 
     public:
         UI(std::istream &is, std::ostream &os);
-        std::expected<std::string, std::string> get_input();
+        void prompt();  // prompt user
+        std::string get_input();    // get raw input line
         std::expected<std::vector<Token>, std::string> tokenise(const std::string &input) const;
         void handle_output(const std::string &user_output) const;
-        void handle_input(const std::string &user_input);
 };

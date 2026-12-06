@@ -1,17 +1,62 @@
 [
     {
+        "date": "",
+        "genre": "",
+        "publisher": "",
         "title": "World of Warcraft"
     },
     {
+        "date": "",
+        "genre": "",
+        "publisher": "",
         "title": "Subnautica"
     },
     {
+        "date": "",
+        "genre": "",
+        "publisher": "",
         "title": "Runescape"
     },
     {
+        "date": "",
+        "genre": "",
+        "publisher": "",
         "title": "sdf asdf asga"
     },
     {
+        "date": "",
+        "genre": "",
+        "publisher": "",
         "title": "League of Legends"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "",
+        "title": "Little Big Planet"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "",
+        "title": "Spore"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "Nintendo",
+        "title": "Donkey Kong"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "",
+        "title": "Tetris"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "",
+        "title": "Age of Empires"
     }
 ]

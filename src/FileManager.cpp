@@ -21,8 +21,10 @@ std::expected<Collection, std::string> FileManager::load()
 
     // Convert json data into collection data
     Collection collection;
-    for (const auto &game : json_data)
+    for (const auto &game : json_data){
         collection.add_game(game["title"]);
+        collection.modify_game(game["title"], {}, {}, {game["publisher"]}, {game["genre"]});
+    }
 
     return collection;                                          // success
 }
@@ -43,7 +45,10 @@ std::expected<void, std::string> FileManager::save(const Collection &collection)
     // Convert collection data into json data
     for (const auto &game : collection.get_games())
         json_data.push_back({
-            {"title", game.title}
+            {"title", game.title},
+            {"date", game.date_published ? game.date_published->as_string() : ""},
+            {"publisher", game.publisher},
+            {"genre", game.genre}
         });
 
     // Output 'pretty' json to file

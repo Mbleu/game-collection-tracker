@@ -3,13 +3,22 @@
 UI::UI(std::istream &is, std::ostream &os)
     : is{is}, os{os} {}
 
-std::expected<std::string, std::string> UI::get_input()
+// Prompt user
+void UI::prompt()
+{
+    os << "> ";
+}
+
+// Get raw input line
+std::string UI::get_input()
 {
     std::string input;
     std::getline(is, input);
     return input;
 }
 
+// Converts raw input into tokens
+// Returns vector<Token> on success and error msg on failure
 std::expected<std::vector<Token>, std::string> UI::tokenise(const std::string &input) const
 {
     // Iterate through characters in input string
@@ -23,13 +32,15 @@ std::expected<std::vector<Token>, std::string> UI::tokenise(const std::string &i
         // Iterate through characters in token
         Token token;
         bool in_quote{false};
-        for (; !std::isspace(static_cast<unsigned char>(*it) || in_quote); ++it)
+        while (it < input.end() && (!std::isspace(static_cast<unsigned char>(*it)) || in_quote))
         {
             // Open or close quote
             if (*it == '"')
                 in_quote = !in_quote;
             else
                 token.push_back(*it);
+
+            ++it;
         }
 
         if (in_quote)
