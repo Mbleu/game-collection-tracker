@@ -10,7 +10,7 @@ std::expected<std::string, std::string> UI::get_input()
     return input;
 }
 
-std::expected<std::vector<Token>, std::string> tokenise(std::string input)
+std::expected<std::vector<Token>, std::string> UI::tokenise(const std::string &input) const
 {
     // Iterate through characters in input string
     std::vector<Token> tokens;

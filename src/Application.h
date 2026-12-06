@@ -29,14 +29,6 @@ struct Command
     std::vector<FlaggedArgument> flagged_arguments;
 };
 
-struct FlaggedArgumentSpec
-{
-    std::string long_name;
-    std::string short_name;
-    bool required;
-    bool takes_value;
-};
-
 class Application
 {
     private:
