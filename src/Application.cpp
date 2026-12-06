@@ -200,6 +200,8 @@ std::expected<void, std::string> Application::search(const Command &command)
             publisher = flag_arg.value;
         else if (flag_arg.flag == "genre" || flag_arg.flag == "g")
             genre = flag_arg.value;
+        else
+            return std::unexpected{"Invalid flag."};
     }
 
     const auto &games{collection.search(title, year, publisher, genre)};
@@ -282,7 +284,11 @@ std::expected<void, std::string> Application::update(const Command &command)
             new_publisher = flag_arg.value;
         else if (flag_arg.flag == "genre" || flag_arg.flag == "g")
             new_genre = flag_arg.value;
+        else
+            return std::unexpected{"Invalid flag."};
     }
+
+    return {};
 }
 std::expected<void, std::string> Application::remove(const Command &command)
 {
