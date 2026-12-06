@@ -25,10 +25,11 @@ FetchContent_MakeAvailable(nlohmannjson)
 # Build executable 'game-collection-tracker' using source files
 add_executable(game-collection-tracker
     src/main.cpp
+    src/Application.cpp
     src/Collection.cpp
-    src/UI.cpp
-    src/FileManager.cpp
     src/Date.cpp
+    src/FileManager.cpp
+    src/UI.cpp
 )
 
 # Link the nlohmann json library to 'game-collection-tracker'
@@ -49,10 +50,12 @@ FetchContent_MakeAvailable(googletest)
 # Build executable 'test-game-collection-tracker' from test source files
 add_executable(test-game-collection-tracker
     tests/test_Collection.cpp
+    tests/test_UI.cpp
+    src/Application.cpp
     src/Collection.cpp
-    src/UI.cpp
-    src/FileManager.cpp
     src/Date.cpp
+    src/FileManager.cpp
+    src/UI.cpp
 )
 
 # Add src/ as a directory in which 'test-game-collection-tracker's #includes can find .h files

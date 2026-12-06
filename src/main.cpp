@@ -1,11 +1,9 @@
-#include "Collection.h"
-#include "UI.h"
+#include "Application.h"
 
 int main()
 {
-    Collection collection;
-    UI ui{collection};
-    ui.run();
+    Application app;
+    app.run();
 
     return 0;
 }

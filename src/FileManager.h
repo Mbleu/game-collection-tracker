@@ -1,14 +1,15 @@
 #pragma once
-#include <fstream>
 #include "Collection.h"
+#include <string>
+#include <expected>
+
 
 class FileManager{
     private:
-        Collection &collection;
-        std::string file_path{"tests/test_data.json"};
+        std::string file_path;
 
     public:
-        FileManager(Collection &collection);
-        std::expected<void, std::string> load();
-        std::expected<void, std::string> save();
+        FileManager(std::string file_path);
+        std::expected<Collection, std::string> load();
+        std::expected<void, std::string> save(const Collection &collection);
 };

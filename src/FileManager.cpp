@@ -1,36 +1,34 @@
-#include <expected>
-#include <nlohmann/json.hpp>
 #include "FileManager.h"
+#include <fstream>
+#include <nlohmann/json.hpp>
 
-FileManager::FileManager(Collection &collection)
-    : collection{collection} 
-{
-    load();
-}
+FileManager::FileManager(std::string file_path)
+    : file_path{file_path} {}
 
 // Load collection from file
-std::expected<void, std::string> FileManager::load()
+std::expected<Collection, std::string> FileManager::load()
 {
     // Open file
     std::ifstream ifs{file_path};
 
     // Fail if file can't be opened
     if (!ifs)
-        return std::unexpected{"Failed to open load file."}; // fail
+        return std::unexpected{"Failed to open load file."};    // fail
 
     // Input file into json data object
     nlohmann::json json_data;
     ifs >> json_data;
 
     // Convert json data into collection data
+    Collection collection;
     for (const auto &game : json_data)
         collection.add_game(game["title"]);
 
-    return {};                                          // success
+    return collection;                                          // success
 }
 
 // Save collection to file
-std::expected<void, std::string> FileManager::save()
+std::expected<void, std::string> FileManager::save(const Collection &collection)
 {
     // Open file
     std::ofstream ofs{file_path};   
