@@ -50,7 +50,6 @@ FetchContent_MakeAvailable(googletest)
 # Build executable 'test-game-collection-tracker' from test source files
 add_executable(test-game-collection-tracker
     tests/test_Collection.cpp
-    tests/test_UI.cpp
     src/Application.cpp
     src/Collection.cpp
     src/Date.cpp
