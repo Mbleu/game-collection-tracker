@@ -1,3 +1,4 @@
+#pragma once
 #include <string>
 #include <vector>
 
@@ -20,22 +21,22 @@ struct CommandSpecification{
         std::string name;
         std::string long_key;
         std::string short_key;
-        bool required;
+        std::size_t min_values;
+        std::size_t max_values;
     };
 
     std::string name;
+    bool last_positional_variadic;
     std::vector<PositionalArgumentSpecification> positional_argument_specs;
-    std::vector<OptionalArgumentSpecification> optional_arguments_specs;
+    std::vector<OptionalArgumentSpecification> optional_argument_specs;
 };
 
 struct Command{
-    struct PositionalArgument{
-        std::string value;
-    };
+    using PositionalArgument = std::string;
 
     struct OptionalArgument{
         std::string key;
-        std::string value;
+        std::vector<std::string> values;
     };
 
     std::string name;

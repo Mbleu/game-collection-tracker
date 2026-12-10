@@ -18,6 +18,8 @@ class Application
         UI ui{std::cin, std::cout};
         bool exit_{false};
 
+        
+        std::expected<std::vector<Token>, std::string> get_tokens();
         std::expected<Command, std::string> parse_command(const std::vector<Token> &tokens);
         std::expected<void, std::string> execute_command(const Command &command);
         std::expected<void, std::string> add(const Command &command);

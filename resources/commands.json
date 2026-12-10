@@ -1,6 +1,7 @@
 {
     "commands": {
         "add":{
+            "last_positional_variadic": true,
             "positional_arguments": [
                 {
                     "name": "title",
@@ -11,52 +12,62 @@
                 "date": {
                     "long": "date",
                     "short": "d",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "publisher": {
                     "long": "publisher",
                     "short": "p",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "genre": {
                     "long": "genre",
                     "short": "g",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 }
             }
         },
         "view": {
+            "last_positional_variadic": false,
             "positional_arguments": [
             ],
             "optional_arguments": {
                 "verbose": {
                     "long": "verbose",
                     "short": "v",
-                    "required": false
+                    "min_values": 0,
+                    "max_values": 0
                 },
                 "title_filter": {
                     "long": "title",
                     "short": "t",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "date_filter": {
                     "long": "date",
                     "short": "d",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "publisher_filter": {
                     "long": "publisher",
                     "short": "p",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "genre_filter": {
                     "long": "genre",
                     "short": "g",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 }
             }
         },
         "search": {
+            "last_positional_variadic": true,
             "positional_arguments": [
                 {
                     "name": "title_filter",
@@ -67,26 +78,31 @@
                 "silent": {
                     "long": "silent",
                     "short": "s",
-                    "required": false
+                    "min_values": 0,
+                    "max_values": 0
                 },
                 "year_filter": {
                     "long": "year",
                     "short": "y",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "publisher_filter": {
                     "long": "publisher",
                     "short": "p",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "genre_filter": {
                     "long": "genre",
                     "short": "g",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 }
             }
         },
         "update":{
+            "last_positional_variadic": true,
             "positional_arguments": [
                 {
                     "name": "target_title",
@@ -97,26 +113,31 @@
                 "new_title": {
                     "long": "title",
                     "short": "t",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "new_date": {
                     "long": "date",
                     "short": "d",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "new_publisher": {
                     "long": "publisher",
                     "short": "p",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 },
                 "new_genre": {
                     "long": "genre",
                     "short": "g",
-                    "required": false
+                    "min_values": 1,
+                    "max_values": 1
                 }
             }
         },
         "remove":{
+            "last_positional_variadic": true,
             "positional_arguments": [
                 {
                     "name": "target_title",
@@ -127,6 +148,7 @@
             }
         },
         "exit":{
+            "last_positional_variadic": true,
             "positional_arguments": [
             ],
             "optional_arguments": {

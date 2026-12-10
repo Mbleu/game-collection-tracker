@@ -10,21 +10,15 @@ void Application::run()
 
     while(!exit_)
     {
-        // prompt user
-        ui.prompt();
-
-        // get input
-        std::string input{ui.get_input()};
-
-        // convert input to tokens
-        auto tokens_result{ui.tokenise(input)};
+        // Get tokens
+        auto tokens_result{get_tokens()};
         if (!tokens_result){
             ui.handle_output(tokens_result.error());
             continue;
         }
         const std::vector<Token> &tokens{tokens_result.value()};
 
-        // parse command
+        // Convert tokens to command
         auto command_result{parse_command(tokens)};
         if (!command_result){
             ui.handle_output(command_result.error());
@@ -32,11 +26,20 @@ void Application::run()
         }
         const Command &command{command_result.value()};
 
-        // execute command
+        // Execute command
         auto execute_result{execute_command(command)};
         if (!execute_result)
             ui.handle_output(execute_result.error());
     }
+}
+
+std::expected<std::vector<Token>, std::string> Application::get_tokens()
+{
+    ui.prompt();
+
+    std::string input{ui.get_input()};
+
+    return ui.tokenise(input);
 }
 
 // Convert tokens into command and its arguments
@@ -45,9 +48,123 @@ std::expected<Command, std::string> Application::parse_command(const std::vector
 {
     Command command;
 
-    if (tokens.empty()){
-        command.name = CommandName::none;
+    if (tokens.empty())
         return command;
+
+    // Get command name
+    command.name = tokens.front();
+
+    // Find command spec
+    const CommandSpecification *command_spec_ptr{nullptr};
+    for (const auto &command_spec : command_specs)
+        if (command_spec.name == command.name){
+            command_spec_ptr = &command_spec;
+            break;
+        }
+    if (!command_spec_ptr)
+        return std::unexpected{"Command not recognised."};
+    const auto &command_spec{*command_spec_ptr};
+
+    for (auto tokens_it{tokens.begin() + 1}; tokens_it < tokens.end(); ++tokens_it)
+    {
+        const auto &token{*tokens_it};
+
+        // Positional argument
+        if (!token.starts_with('-')){
+            command.positional_arguments.push_back({token.begin() + 1, token.end()});
+            continue;
+        }
+
+        // Option arguments
+        std::vector<Token> sub_tokens;
+        if (token.starts_with("--"))
+            sub_tokens.push_back({token.begin() + 2, token.end()});
+        else
+        {
+            
+            for (auto char_it{token.begin() + 1}; char_it < token.end(); ++char_it)
+            {
+                if (*char_it == '-')
+            }
+        }
+        
+
+        if (token.starts_with("--"))
+        {
+            command.optional_arguments.push_back({.key{token.begin() + 2, token.end()}});
+            auto &option{command.optional_arguments.back()};
+
+            // Find option spec
+            const CommandSpecification::OptionalArgumentSpecification *option_spec_ptr{nullptr};
+            for (const auto &option_spec : command_spec.optional_argument_specs)
+                if (option_spec.long_key == option.key){
+                    option_spec_ptr = &option_spec;
+                    break;
+                }
+            if (!option_spec_ptr)
+                return std::unexpected{"Option not recognised for " + command.name + "."};
+            const auto &option_spec{*option_spec_ptr};
+
+            for(int i{0}; i < option_spec.max_values; ++i)
+            {
+                if (++tokens_it >= tokens.end() || tokens_it->starts_with('-'))
+                    break;
+
+                option.values.push_back(*tokens_it);
+            }
+
+            if (option.values.size() < option_spec.min_values)
+                return std::unexpected{"Option " + option.key + " supplied with too few values."};
+        }
+        if (token.starts_with('-'))
+        {
+            command.optional_arguments.push_back({.key{token.begin() + 1, token.begin() + 2}});
+            auto &option{command.optional_arguments.back()};
+
+            // Find option spec
+            const CommandSpecification::OptionalArgumentSpecification *option_spec_ptr{nullptr};
+            for (const auto &option_spec : command_spec.optional_argument_specs)
+                if (option_spec.long_key == option.key){
+                    option_spec_ptr = &option_spec;
+                    break;
+                }
+            if (!option_spec_ptr)
+                return std::unexpected{"Option not recognised for " + command.name + "."};
+            const auto &option_spec{*option_spec_ptr};
+
+            auto char_it{token.begin()};
+            for (int i{0}; i < option_spec.max_values; ++i)
+            {
+                if (++char_it >= token.end() || *char_it == '-')
+                    break;
+
+                option.values.push_back(*tokens_it);
+            }
+
+            for (int i{0}; i < option_spec)
+
+            for(auto char_it{token.begin() + 1}; char_it < token.end() && char_it < ; ++char_it)
+            {
+                
+            }
+
+            
+
+            while(!std::isspace(it->front()) && std::isspace())
+            {
+
+            }
+            Command::OptionalArgument optional_argument;
+
+            for (auto char_it{it->begin() + 1}; char_it < it->end(); ++char_it)
+            {
+
+            }
+                
+        }
+        else{
+            command.positional_arguments.push_back({*it});
+        }
     }
 
     // Identify command name e.g. add

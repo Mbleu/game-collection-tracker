@@ -76,10 +76,10 @@ std::expected<std::vector<CommandSpecification>, std::string> load_commands(cons
         command_spec.name = key;
 
         for (const auto &[key, value] : value["positional_arguments"].items())
-            command_spec.positional_arguments.push_back({.name{value["name"]}, .required{value["required"]}});
+            command_spec.positional_argument_specs.push_back({.name{value["name"]}, .required{value["required"]}});
         
         for (const auto &[key, value] : value["optional_arguments"].items())
-            command_spec.optional_arguments.push_back({.name{value["name"]}, .long_key{value["long_key"]}, .short_key{value["short_key"]}, .required{value["required"]}});
+            command_spec.optional_argument_specs.push_back({.name{value["name"]}, .long_key{value["long_key"]}, .short_key{value["short_key"]}, .min_values{value["min_values"]}, .max_values{value["max_values"]}});
 
         command_specs.push_back(command_spec);
     }
