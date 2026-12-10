@@ -33,7 +33,7 @@ class Application
 {
     private:
         Collection collection;
-        FileManager file_manager{"tests/test_data.json"};
+        FileManager file_manager{"data/collection_data.json"};
         UI ui{std::cin, std::cout};
         bool exit_{false};
 

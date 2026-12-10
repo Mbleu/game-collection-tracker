@@ -55,8 +55,14 @@
     },
     {
         "date": "",
-        "genre": "",
+        "genre": "RTS",
         "publisher": "",
         "title": "Age of Empires"
+    },
+    {
+        "date": "",
+        "genre": "",
+        "publisher": "",
+        "title": "OuterWilds"
     }
 ]
