@@ -3,13 +3,13 @@
 #include <nlohmann/json.hpp>
 
 FileManager::FileManager(std::string file_path)
-    : file_path{file_path} {}
+    : collection_file_path{file_path}, command_file_path{command_file_path} {}
 
 // Load collection from file
 std::expected<Collection, std::string> FileManager::load()
 {
     // Open file
-    std::ifstream ifs{file_path};
+    std::ifstream ifs{collection_file_path};
 
     // Fail if file can't be opened
     if (!ifs)
@@ -33,7 +33,7 @@ std::expected<Collection, std::string> FileManager::load()
 std::expected<void, std::string> FileManager::save(const Collection &collection)
 {
     // Open file
-    std::ofstream ofs{file_path};   
+    std::ofstream ofs{collection_file_path};   
 
     // Fail if file can't be opened
     if (!ofs)
@@ -55,4 +55,35 @@ std::expected<void, std::string> FileManager::save(const Collection &collection)
     ofs << std::setw(4) << json_data;
 
     return {};
+}
+
+std::expected<std::vector<CommandSpecification>, std::string> FileManager::load_commands()
+{
+    // Open file
+    std::ifstream ifs{collection_file_path};
+
+    // Fail if file can't be opened
+    if (!ifs)
+        return std::unexpected{"Failed to open load file."};    // fail
+
+    // Input file into json data object
+    nlohmann::json json_data;
+    ifs >> json_data;
+
+    // Convert json data into command specification data
+    std::vector<CommandSpecification> command_specs;
+    for (const auto &[key, value] : json_data["commands"].items())
+    {
+        CommandSpecification command_spec;
+        
+        for (const auto &[key, value] : value["positional_arguments"].items())
+            command_spec.positional_arguments.push_back({.name{value["name"]}, .required{value["required"]}});
+        
+        for (const auto &[key, value] : value["optional_arguments"].items())
+            command_spec.optional_arguments.push_back({.name{value["name"]}, .long_key{value["long_key"]}, .short_key{value["short_key"]}, .required{value["required"]}});
+
+        command_specs.push_back(command_spec);
+    }
+
+    return command_specs;                                          // success
 }
