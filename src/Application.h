@@ -2,38 +2,19 @@
 #include "Collection.h"
 #include "FileManager.h"
 #include "UI.h"
+#include "Command.h"
 #include <unordered_map>
 #include <string>
 #include <optional>
 #include <iostream>
 
-enum class CommandName{add, view, search, update, remove, exit, none};
-const std::unordered_map<std::string, CommandName> command_name_map{
-    {"add", CommandName::add},
-    {"view", CommandName::view},
-    {"search", CommandName::search},
-    {"update", CommandName::update},
-    {"remove", CommandName::remove},
-    {"exit", CommandName::exit}};
-
-struct FlaggedArgument
-{
-    std::string flag;
-    std::optional<std::string> value;
-};
-
-struct Command
-{
-    CommandName name;
-    std::vector<std::string> positional_arguments;
-    std::vector<FlaggedArgument> flagged_arguments;
-};
-
 class Application
 {
     private:
         Collection collection;
-        FileManager file_manager{"data/collection_data.json"};
+        const std::string collection_data_file_path{"data/collection_data.json"};
+        const std::string commands_file_path{"resources/commands.json"};
+        std::vector<CommandSpecification> command_specs;
         UI ui{std::cin, std::cout};
         bool exit_{false};
 
@@ -45,8 +26,9 @@ class Application
         std::expected<void, std::string> update(const Command &command);
         std::expected<void, std::string> remove(const Command &command);
         std::expected<void, std::string> exit(const Command &command);
-        std::expected<void, std::string> load();
-        std::expected<void, std::string> save();
+        std::expected<void, std::string> load_collection();
+        std::expected<void, std::string> save_collection();
+        std::expected<void, std::string> load_commands();
 
     public : 
         void run();

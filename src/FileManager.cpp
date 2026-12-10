@@ -2,11 +2,8 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-FileManager::FileManager(std::string file_path)
-    : collection_file_path{file_path}, command_file_path{command_file_path} {}
-
 // Load collection from file
-std::expected<Collection, std::string> FileManager::load()
+std::expected<Collection, std::string> load(const std::string &collection_file_path)
 {
     // Open file
     std::ifstream ifs{collection_file_path};
@@ -30,7 +27,7 @@ std::expected<Collection, std::string> FileManager::load()
 }
 
 // Save collection to file
-std::expected<void, std::string> FileManager::save(const Collection &collection)
+std::expected<void, std::string> save(const std::string &collection_file_path, const Collection &collection)
 {
     // Open file
     std::ofstream ofs{collection_file_path};   
@@ -57,10 +54,10 @@ std::expected<void, std::string> FileManager::save(const Collection &collection)
     return {};
 }
 
-std::expected<std::vector<CommandSpecification>, std::string> FileManager::load_commands()
+std::expected<std::vector<CommandSpecification>, std::string> load_commands(const std::string &command_file_path)
 {
     // Open file
-    std::ifstream ifs{collection_file_path};
+    std::ifstream ifs{command_file_path};
 
     // Fail if file can't be opened
     if (!ifs)
@@ -75,7 +72,9 @@ std::expected<std::vector<CommandSpecification>, std::string> FileManager::load_
     for (const auto &[key, value] : json_data["commands"].items())
     {
         CommandSpecification command_spec;
-        
+
+        command_spec.name = key;
+
         for (const auto &[key, value] : value["positional_arguments"].items())
             command_spec.positional_arguments.push_back({.name{value["name"]}, .required{value["required"]}});
         

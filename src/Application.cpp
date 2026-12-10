@@ -4,7 +4,8 @@
 // Main programme loop
 void Application::run()
 {
-    load();
+    load_collection();
+    load_commands();
     ui.handle_output("Collection tracker running, please enter commands.");
 
     while(!exit_)
@@ -148,7 +149,7 @@ std::expected<void, std::string> Application::add(const Command &command)
             ui.handle_output(add_result.error());
     }
 
-    save();
+    save_collection();
     return {};
 }
 
@@ -344,7 +345,7 @@ std::expected<void, std::string> Application::update(const Command &command)
     if (!update_result)
         return std::unexpected{update_result.error()};
 
-    save();
+    save_collection();
     return {};
 }
 
@@ -361,7 +362,7 @@ std::expected<void, std::string> Application::remove(const Command &command)
             ui.handle_output(remove_result.error());
     }
 
-    save();
+    save_collection();
     return {};
 }
 
@@ -378,9 +379,9 @@ std::expected<void, std::string> Application::exit(const Command &command)
 
 // Load collection data from json file
 // Returns void or error msg
-std::expected<void, std::string> Application::load()
+std::expected<void, std::string> Application::load_collection()
 {
-    auto result{file_manager.load()};
+    auto result{::load_collection(collection_data_file_path)};
     if (!result)
         return std::unexpected{result.error()};
 
@@ -390,11 +391,23 @@ std::expected<void, std::string> Application::load()
 
 // Save collection data to json file
 // Returns void or error msg
-std::expected<void, std::string> Application::save()
+std::expected<void, std::string> Application::save_collection()
 {
-    auto result{file_manager.save(collection)};
+    auto result{::save_collection(collection_data_file_path, collection)};
     if (!result)
         return std::unexpected{result.error()};
 
+    return {};
+}
+
+// Load collection data from json file
+// Returns void or error msg
+std::expected<void, std::string> Application::load_commands()
+{
+    auto result{::load_commands(commands_file_path)};
+    if (!result)
+        return std::unexpected{result.error()};
+
+    command_specs = result.value();
     return {};
 }

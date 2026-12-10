@@ -4,15 +4,6 @@
 #include <string>
 #include <expected>
 
-
-class FileManager{
-    private:
-        std::string collection_file_path;
-        std::string command_file_path;
-
-    public:
-        FileManager(std::string collection_file_path);
-        std::expected<Collection, std::string> load();
-        std::expected<void, std::string> save(const Collection &collection);
-        std::expected<std::vector<CommandSpecification>, std::string> load_commands();
-};
+std::expected<Collection, std::string> load_collection(const std::string &collection_file_path);
+std::expected<void, std::string> save_collection(const std::string &collection_file_path, const Collection &collection);
+std::expected<std::vector<CommandSpecification>, std::string> load_commands(const std::string &command_file_path);
