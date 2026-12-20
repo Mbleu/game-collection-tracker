@@ -1,59 +1,74 @@
 #include "UI.h"
+#include "ExpectedMacro.h"
 
 UI::UI(std::istream &is, std::ostream &os)
     : is{is}, os{os} {}
 
-// Prompt user
+// Gets line of user input as tokens
+// Returns deque of Tokens or an error message
+std::expected<std::deque<Token>, std::string> UI::get_token_line()
+{
+    prompt();
+
+    std::string input;
+    std::getline(is, input);
+    
+    ASSIGN_ELSE_RETURN_ERROR(tokens, tokenise(input));
+
+    return tokens;
+}
+
+// Output to user
+void UI::output(const std::string &output) const
+{
+    os << output << '\n';
+}
+
+// Prompt user for input
 void UI::prompt()
 {
     os << "> ";
 }
 
-// Get raw input line
-std::string UI::get_input()
-{
-    std::string input;
-    std::getline(is, input);
-    return input;
-}
-
 // Converts raw input into tokens
-// Returns vector<Token> on success and error msg on failure
-std::expected<std::vector<Token>, std::string> UI::tokenise(const std::string &input) const
+// Returns deque of Tokens or an error message
+std::expected<std::deque<Token>, std::string> UI::tokenise(const std::string &input) const
 {
-    // Iterate through characters in input string
-    std::vector<Token> tokens;
-    for (auto it{input.begin()}; it < input.end(); ++it)
+    std::deque<Token> tokens;
+    bool in_token{false};
+    bool in_quote{false};
+
+    for (char ch : input)
     {
-        // Skip leading whitespace
-        if(std::isspace(static_cast<unsigned char>(*it)))
-            continue;
-
-        // Iterate through characters in token
-        Token token;
-        bool in_quote{false};
-        while (it < input.end() && (!std::isspace(static_cast<unsigned char>(*it)) || in_quote))
+        if (std::isspace(static_cast<unsigned char>(ch)))
         {
-            // Open or close quote
-            if (*it == '"')
-                in_quote = !in_quote;
+            if (in_quote)
+                tokens.back().push_back(ch);  // space inside quote, add space to token
             else
-                token.push_back(*it);
-
-            ++it;
+                in_token = false;             // space outside quote, end token
         }
+        else if (ch == '"')
+        {
+            in_quote = !in_quote;       // open or close quote
 
-        if (in_quote)
-            return std::unexpected{"Unterminated quote."};
+            if (!in_token){
+                in_token = true;
+                tokens.push_back({});   // start new token
+            }
+        }
+        else
+        {
+            if (!in_token){
+                in_token = true;
+                tokens.push_back({});       // start new token
+            }
 
-        tokens.push_back(token);
+            tokens.back().push_back(ch);    // add char to token
+        }
     }
 
-    return tokens;
-}
+    if (in_quote)
+            return std::unexpected{"Unterminated quote."};
 
-// Outputs a string to console
-void UI::handle_output(const std::string &user_output) const
-{
-    os << user_output << '\n';
+    return tokens;
 }

@@ -1,10 +1,10 @@
 #pragma once
-#include <string>
 #include <iostream>
 #include <expected>
-#include <vector>
+#include <deque>
+#include <string>
 
-using Token = std::string;
+using Token = std::string;  // alias for strings that are tokens, to improve code legibility
 
 // Handles user interaction for modularity
 class UI
@@ -13,10 +13,11 @@ class UI
         std::istream &is;
         std::ostream &os;
 
+        void prompt(); // prompt user for input
+        std::expected<std::deque<Token>, std::string> tokenise(const std::string &input) const; // convert raw input into tokens
+
     public:
         UI(std::istream &is, std::ostream &os);
-        void prompt();  // prompt user
-        std::string get_input();    // get raw input line
-        std::expected<std::vector<Token>, std::string> tokenise(const std::string &input) const;
-        void handle_output(const std::string &user_output) const;
+        std::expected<std::deque<Token>, std::string> get_token_line(); // get line of user input as tokens
+        void output(const std::string &output) const; // output to user
 };

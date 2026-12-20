@@ -75,9 +75,9 @@
                 }
             ],
             "optional_arguments": {
-                "silent": {
-                    "long": "silent",
-                    "short": "s",
+                "verbose": {
+                    "long": "verbose",
+                    "short": "v",
                     "min_values": 0,
                     "max_values": 0
                 },

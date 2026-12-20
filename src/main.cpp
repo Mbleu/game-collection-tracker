@@ -2,8 +2,13 @@
 
 int main()
 {
-    Application app;
-    app.run();
+    try{
+        Application app;
+        app.run();
+    }
+    catch(...){
+        return 1;
+    }
 
     return 0;
 }

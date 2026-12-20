@@ -3,10 +3,10 @@
 #include <nlohmann/json.hpp>
 
 // Load collection from file
-std::expected<Collection, std::string> load(const std::string &collection_file_path)
+std::expected<Collection, std::string> load_collection(const std::string &file_path)
 {
     // Open file
-    std::ifstream ifs{collection_file_path};
+    std::ifstream ifs{file_path};
 
     // Fail if file can't be opened
     if (!ifs)
@@ -27,10 +27,10 @@ std::expected<Collection, std::string> load(const std::string &collection_file_p
 }
 
 // Save collection to file
-std::expected<void, std::string> save(const std::string &collection_file_path, const Collection &collection)
+std::expected<void, std::string> save_collection(const std::string &file_path, const Collection &collection)
 {
     // Open file
-    std::ofstream ofs{collection_file_path};   
+    std::ofstream ofs{file_path};   
 
     // Fail if file can't be opened
     if (!ofs)
@@ -54,10 +54,10 @@ std::expected<void, std::string> save(const std::string &collection_file_path, c
     return {};
 }
 
-std::expected<std::vector<CommandSpecification>, std::string> load_commands(const std::string &command_file_path)
+std::expected<std::vector<CommandSpecification>, std::string> load_command_specs(const std::string &file_path)
 {
     // Open file
-    std::ifstream ifs{command_file_path};
+    std::ifstream ifs{file_path};
 
     // Fail if file can't be opened
     if (!ifs)
